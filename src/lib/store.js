@@ -181,9 +181,19 @@ export function useStore(user) {
       };
       setDb((d) => ({ ...d, items: [...d.items, row] }));
       remote(supabase?.from("items").insert(row));
+      if (!row.done) actions.reopenOutcome(row.outcome_id);
       return row;
     },
-    updateItem: (id, changes) => { patchLocal("items", id, changes); remote(supabase?.from("items").update(changes).eq("id", id)); },
+    updateItem: (id, changes) => {
+      patchLocal("items", id, changes);
+      remote(supabase?.from("items").update(changes).eq("id", id));
+      if (changes.outcome_id) actions.reopenOutcome(changes.outcome_id);
+    },
+    // An achieved outcome that gets a new open task is back in progress
+    reopenOutcome: (outcomeId) => {
+      const o = outcomeId && dbRef.current.outcomes.find((x) => x.id === outcomeId);
+      if (o?.achieved_at) actions.updateOutcome(o.id, { achieved_at: null });
+    },
     deleteItem: (id) => {
       const doomed = new Set([id]);
       let grew = true;
@@ -193,7 +203,7 @@ export function useStore(user) {
     },
 
     // Tick off. Repeating tasks bring back their next one (with a fresh set of subtasks).
-    // Returns "outcome-achieved" when this finished an outcome.
+    // Returns "outcome-last-task" when this was the outcome's last open task (you then decide if it's achieved).
     completeItem: (item, { withChildren = false } = {}) => {
       const t = now();
       const db0 = dbRef.current;
@@ -216,12 +226,10 @@ export function useStore(user) {
         }
       }
 
-      if (item.outcome_id && !item.parent_id) {
+      const repeats = item.repeat && item.repeat.freq && item.repeat.freq !== "never";
+      if (item.outcome_id && !item.parent_id && !repeats) {
         const siblings = db0.items.filter((i) => i.outcome_id === item.outcome_id && !i.parent_id);
-        if (siblings.every((i) => i.done || i.id === item.id)) {
-          actions.updateOutcome(item.outcome_id, { achieved_at: t });
-          return "outcome-achieved";
-        }
+        if (siblings.every((i) => i.done || i.id === item.id)) return "outcome-last-task";
       }
       return "done";
     },

@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { openChildren } from "../lib/logic.js";
 import { Icon } from "../ui.jsx";
+import { go } from "../App.jsx";
 
 // Ticking things off, with the glow, the "subtasks too?" question and the outcome-achieved moment
 export function useCompleter(db, actions) {
   const [glow, setGlow] = useState(null);
   const [ask, setAsk] = useState(null);
   const [achieved, setAchieved] = useState(null);
+  const [lastTask, setLastTask] = useState(null); // outcome whose last task was just ticked
 
   const flash = (id) => { setGlow(id); setTimeout(() => setGlow((g) => (g === id ? null : g)), 900); };
   const finish = (item, withChildren) => {
     flash(item.id);
     const r = actions.completeItem(item, { withChildren });
-    if (r === "outcome-achieved") setTimeout(() => setAchieved(db.outcomes.find((o) => o.id === item.outcome_id)), 700);
+    if (r === "outcome-last-task") setTimeout(() => setLastTask(db.outcomes.find((o) => o.id === item.outcome_id)), 700);
   };
   const toggle = (item) => {
     if (item.done) return actions.uncompleteItem(item);
@@ -31,6 +33,17 @@ export function useCompleter(db, actions) {
             <button className="btn" onClick={() => { finish(ask.item, true); setAsk(null); }}>Mark them done too</button>
             <button className="btn white" onClick={() => { finish(ask.item, false); setAsk(null); }}>Just complete this task</button>
             <button className="btn quiet" onClick={() => setAsk(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {lastTask && (
+        <div className="scrim" onClick={() => setLastTask(null)}>
+          <div className="sheet" role="dialog" aria-label="Last task done" onClick={(e) => e.stopPropagation()}>
+            <span className="kicker">Last task done</span>
+            <span className="h2">Is “{lastTask.title}” achieved?</span>
+            <button className="btn" style={{ marginTop: 6 }} onClick={() => { actions.updateOutcome(lastTask.id, { achieved_at: new Date().toISOString() }); setAchieved(lastTask); setLastTask(null); }}>Yes, achieved</button>
+            <button className="btn white" onClick={() => { const o = lastTask; setLastTask(null); go(`/task/new?outcome=${o.id}${o.area_id ? `&area=${o.area_id}` : ""}`); }}>Not yet: add the next task</button>
+            <button className="btn quiet" onClick={() => setLastTask(null)}>Not yet</button>
           </div>
         </div>
       )}

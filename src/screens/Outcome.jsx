@@ -96,6 +96,9 @@ function OutcomeView({ db, actions, outcome }) {
             <span>{outcome.achieved_at ? "Achieved" : p.total ? `${p.done} of ${p.total} tasks · ${p.pct}%` : "No tasks yet"}</span>
           </div>
           <div className="bar" role="progressbar" aria-label="Outcome progress" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${p.pct}%` }} /></div>
+          {outcome.achieved_at
+            ? <button className="linkbtn" onClick={() => update({ achieved_at: null })}>Not achieved yet? Reopen</button>
+            : p.total > 0 && p.done === p.total && <button className="linkbtn" onClick={() => update({ achieved_at: new Date().toISOString() })}>Mark as achieved</button>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -111,7 +114,7 @@ function OutcomeView({ db, actions, outcome }) {
         <section className="panel">
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px 10px" }}>
             <span className="h2" style={{ flex: 1 }}>Tasks</span>
-            <span className="small num" style={{ fontSize: 14 }}>{p.left ? `${fmtMins(p.left)} left` : p.total ? "All done" : ""}</span>
+            <span className="small num" style={{ fontSize: 14 }}>{p.total && p.done === p.total ? "All done" : p.left ? `${fmtMins(p.left)} left` : ""}</span>
           </div>
           <div style={{ padding: "0 4px" }}>
             {tasks.map((t) => {

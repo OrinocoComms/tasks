@@ -203,3 +203,4 @@ html[data-theme="nokia"] .tick span { border: 2px solid var(--ink); }
 html[data-theme="nokia"] .seg button[aria-pressed="true"], html[data-theme="nokia"] .seg button.on { background: var(--ink); color: var(--paper); }
 html[data-theme="nokia"] .seg button.on .dot { border-color: var(--paper); }
 html[data-theme="nokia"] .seg button.on .dot.must { background: var(--paper); }
+.linkbtn { align-self: flex-start; min-height: 32px; border: 0; padding: 0; background: transparent; font-size: 14px; font-weight: 500; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
