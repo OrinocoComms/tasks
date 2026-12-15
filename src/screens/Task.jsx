@@ -3,7 +3,6 @@ import { useState } from "react";
 import { DAYS, ORDS, addDays, childrenOf, dateRange, fmtMins, nextOccurrence, ordinal, remainingMins, repeatLabel, todayStr } from "../lib/logic.js";
 import { Back, Home, Dot, Icon, Tick } from "../ui.jsx";
 import { go } from "../App.jsx";
-import { AreaPill } from "./Outcome.jsx";
 import { grow, useCompleter } from "./common.jsx";
 
 const PRESETS = [5, 15, 30, 60];
@@ -54,6 +53,14 @@ export default function Task({ db, actions, id, query }) {
     go(`/outcome/new?then=task${area}`);
   };
 
+  const area = db.areas.find((a) => a.id === item.area_id);
+  // Top links: an unsaved new task with a name is saved first, so nothing is lost
+  const leaveTo = (e, path) => {
+    e.preventDefault();
+    if (isNew && draft.title.trim()) { const row = actions.addItem({ ...draft, title: draft.title.trim() }); actions.tidyTitle(row); }
+    go(path);
+  };
+
   const save = () => {
     if (!draft.title.trim()) return;
     const row = actions.addItem({ ...draft, title: draft.title.trim() });
@@ -66,25 +73,19 @@ export default function Task({ db, actions, id, query }) {
       <div className="topbar">
         <Back />
         <Home />
-        <AreaPill db={db} value={item.area_id} onChange={(v) => set({ area_id: v })} />
+        {area && (
+          <a className="pillbtn" href={`#/area/${area.id}`} onClick={(e) => leaveTo(e, `/area/${area.id}`)}>
+            <span className="lbl">Area</span><span className="val">{area.name}</span>
+          </a>
+        )}
         {parent ? (
-          <a className="pillbtn shrink" href={`#/task/${parent.id}`} style={{ marginLeft: "auto" }}>
+          <a className="pillbtn shrink" href={`#/task/${parent.id}`} onClick={(e) => leaveTo(e, `/task/${parent.id}`)} style={{ marginLeft: "auto" }}>
             <span className="lbl">Part of</span><span className="val">{parent.title}</span>
           </a>
-        ) : (
-          <label className="pillbtn shrink" style={{ marginLeft: "auto" }}>
-            <span className="lbl">Outcome</span><span className="val">{outcome ? outcome.title : "None"}</span>
-            <select value={item.outcome_id || ""} aria-label="Outcome" onChange={(e) => {
-              if (e.target.value === "__new") return newOutcome();
-              const o = db.outcomes.find((x) => x.id === e.target.value);
-              set({ outcome_id: e.target.value || null, ...(o?.area_id && !item.area_id ? { area_id: o.area_id } : {}) });
-            }}>
-              <option value="">None</option>
-              {db.outcomes.filter((o) => o.id === item.outcome_id || (!o.achieved_at && (!item.area_id || o.area_id === item.area_id)))
-                .map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
-              <option value="__new">+ Add new outcome</option>
-            </select>
-          </label>
+        ) : outcome && (
+          <a className="pillbtn shrink" href={`#/outcome/${outcome.id}`} onClick={(e) => leaveTo(e, `/outcome/${outcome.id}`)} style={{ marginLeft: "auto" }}>
+            <span className="lbl">Outcome</span><span className="val">{outcome.title}</span>
+          </a>
         )}
       </div>
 
@@ -136,6 +137,34 @@ export default function Task({ db, actions, id, query }) {
             </button>
             {(timeOpen || !item.est_mins) && <TimePicker value={item.est_mins} onPick={(m) => { set({ est_mins: m }); setTimeOpen(false); }} />}
           </div>
+
+          <label className="drow sel">
+            <span className="k">Area</span>
+            <span className="v">{area ? area.name : "None"}</span>
+            <span className="chev" style={{ display: "grid", color: "var(--faint)" }}><Icon name="chev" size={16} /></span>
+            <select value={item.area_id || ""} aria-label="Area of focus" onChange={(e) => set({ area_id: e.target.value || null })}>
+              <option value="">None</option>
+              {[...db.areas].sort((a, b) => a.position - b.position).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </label>
+
+          {!item.parent_id && (
+            <label className="drow sel">
+              <span className="k">Outcome</span>
+              <span className="v">{outcome ? outcome.title : "None"}</span>
+              <span className="chev" style={{ display: "grid", color: "var(--faint)" }}><Icon name="chev" size={16} /></span>
+              <select value={item.outcome_id || ""} aria-label="Outcome" onChange={(e) => {
+                if (e.target.value === "__new") return newOutcome();
+                const o = db.outcomes.find((x) => x.id === e.target.value);
+                set({ outcome_id: e.target.value || null, ...(o?.area_id && !item.area_id ? { area_id: o.area_id } : {}) });
+              }}>
+                <option value="">None</option>
+                {db.outcomes.filter((o) => o.id === item.outcome_id || (!o.achieved_at && (!item.area_id || o.area_id === item.area_id)))
+                  .map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
+                <option value="__new">+ Add new outcome</option>
+              </select>
+            </label>
+          )}
 
           {showRepeat && (
             <div style={{ borderTop: "1px solid var(--line)" }}>
