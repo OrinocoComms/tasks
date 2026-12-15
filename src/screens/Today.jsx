@@ -1,13 +1,22 @@
 import { DatePopup } from "../Calendar.jsx";
 import { useEffect, useRef, useState } from "react";
 import {
-  addDays, doneToday, fmtMins, ordinal, plannedMins, quickWins, todayItems, todayStr, unallocated, dateRange,
+  addDays, doneToday, fmtMins, ordinal, plannedMins, plannedOn, quickWins, todayItems, todayStr, unallocated, dateRange,
 } from "../lib/logic.js";
 import { AreaIcon, Icon, ItemRow, Nav } from "../ui.jsx";
 import { useCompleter } from "./common.jsx";
 
 export default function Today({ db, actions }) {
-  const [open, setOpen] = useState({ today: true, unallocated: true });
+  const [open, setOpen] = useState(() => {
+    let tomorrow = false;
+    try { tomorrow = localStorage.getItem("dst-open-tomorrow") === "1"; } catch { /* ignore */ }
+    return { today: true, tomorrow, unallocated: true };
+  });
+  const toggleTomorrow = () => {
+    const v = !open.tomorrow;
+    try { localStorage.setItem("dst-open-tomorrow", v ? "1" : "0"); } catch { /* ignore */ }
+    setOpen({ ...open, tomorrow: v });
+  };
   const [sheet, setSheet] = useState(null); // add | rebalance | quick
   const { toggle, glow, dialogs } = useCompleter(db, actions);
   const limit = db.settings?.daily_limit_mins || 60;
@@ -19,6 +28,8 @@ export default function Today({ db, actions }) {
   const left = plannedMins(live);
   const over = planned > limit;
   const unalloc = unallocated(db.items);
+  const tomorrow = plannedOn(db.items, addDays(todayStr(), 1));
+  const tomorrowMins = plannedMins(tomorrow);
   const now = new Date();
 
   // Under each task: its outcome; under a subtask: the task it belongs to
@@ -75,6 +86,15 @@ export default function Today({ db, actions }) {
           summary={`${finished.length} of ${list.length} done`}>
           {list.length === 0 && <div className="empty">Nothing on today. Enjoy it, or grab a 5-minute win.</div>}
           {list.map((item, i) => (
+            <ItemRow key={item.id} item={item} db={db} first={i === 0} glowing={glow === item.id}
+              onTick={() => toggle(item)} href={`#/task/${item.id}`} meta={metaFor(item, false)} />
+          ))}
+        </Section>
+
+        <Section title="Tomorrow" open={open.tomorrow} onToggle={toggleTomorrow}
+          summary={tomorrow.length ? `${tomorrow.length} · ${fmtMins(tomorrowMins)}` : "0"}>
+          {tomorrow.length === 0 && <div className="empty">Nothing planned yet.</div>}
+          {tomorrow.map((item, i) => (
             <ItemRow key={item.id} item={item} db={db} first={i === 0} glowing={glow === item.id}
               onTick={() => toggle(item)} href={`#/task/${item.id}`} meta={metaFor(item, false)} />
           ))}
