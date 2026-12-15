@@ -26,7 +26,8 @@ function DuePill({ value, onChange }) {
       <button type="button" className="pillbtn" style={{ marginLeft: "auto" }} onClick={() => setOpen(true)}>
         <Icon name="cal" size={15} width={1.6} /><span className="val">{value ? `Due ${niceDate(value)}` : "Set due date"}</span>
       </button>
-      {open && <DatePopup title="Outcome due date" min={todayStr()} start={value} onSave={({ start }) => { onChange(start); setOpen(false); }} onClose={() => setOpen(false)} />}
+      {open && <DatePopup title="Outcome due date" min={todayStr()} start={value} onSave={({ start }) => { onChange(start); setOpen(false); }}
+        onClear={() => { onChange(null); setOpen(false); }} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -76,6 +77,7 @@ function OutcomeView({ db, actions, outcome }) {
   const p = outcomeProgress(db.items, outcome);
   const [open, setOpen] = useState({});
   const [descOpen, setDescOpen] = useState(!!outcome.description);
+  const area = db.areas.find((a) => a.id === outcome.area_id);
   const [confirmDel, setConfirmDel] = useState(false);
   const { toggle, glow, dialogs } = useCompleter(db, actions);
   const update = (c) => actions.updateOutcome(outcome.id, c);
@@ -86,7 +88,7 @@ function OutcomeView({ db, actions, outcome }) {
       <div className="topbar">
         <Back />
         <Home />
-        <AreaPill db={db} value={outcome.area_id} onChange={(v) => update({ area_id: v })} />
+        {area && <a className="pillbtn" href={`#/area/${area.id}`}><span className="lbl">Area</span><span className="val">{area.name}</span></a>}
         <DuePill value={outcome.due_date} onChange={(v) => update({ due_date: v })} />
       </div>
       <div className="scroll" style={{ padding: "8px 20px 120px", gap: 18 }}>
@@ -109,6 +111,18 @@ function OutcomeView({ db, actions, outcome }) {
             ? <textarea className="input" rows={3} defaultValue={outcome.description || ""} placeholder="Why it matters, what done looks like…" aria-label="Description"
                 onBlur={(e) => update({ description: e.target.value })} />
             : <button onClick={() => setDescOpen(true)} style={{ alignSelf: "flex-start", minHeight: 32, border: 0, padding: 0, background: "transparent", fontSize: 14, color: "var(--soft)", textDecoration: "underline dotted" }}>+ Add a description</button>}
+        </div>
+
+        <div className="details">
+          <label className="drow sel first">
+            <span className="k">Area</span>
+            <span className="v">{area ? area.name : "None"}</span>
+            <span className="chev" style={{ display: "grid", color: "var(--faint)" }}><Icon name="chev" size={16} /></span>
+            <select value={outcome.area_id || ""} aria-label="Area of focus" onChange={(e) => update({ area_id: e.target.value || null })}>
+              <option value="">None</option>
+              {[...db.areas].sort((x, y) => x.position - y.position).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </label>
         </div>
 
         <section className="panel">

@@ -51,7 +51,7 @@ function Month({ start, end, min, onPick }) {
  * allowRange: show the "Due date | Start → due" switch.
  * onSave({ start, due }): for a single day, start is that day and due is null.
  */
-export function DatePopup({ title, start, due, allowRange = false, min, onSave, onClose }) {
+export function DatePopup({ title, start, due, allowRange = false, min, onSave, onClear, onClose }) {
   const [range, setRange] = useState(!!(allowRange && start && due && start !== due));
   const [s, setS] = useState(start || null);
   const [e, setE] = useState(range ? due : null);
@@ -77,6 +77,9 @@ export function DatePopup({ title, start, due, allowRange = false, min, onSave, 
         )}
         {hint && <span style={{ textAlign: "center", fontSize: 12, color: "var(--muted)" }}>{hint}</span>}
         <Month start={s} end={range ? e : null} min={min} onPick={pick} />
+        {onClear && start && (
+          <button type="button" onClick={onClear} style={{ alignSelf: "center", minHeight: 36, border: 0, background: "transparent", fontSize: 13, fontWeight: 500, color: "var(--soft)", textDecoration: "underline", textUnderlineOffset: 3 }}>No due date</button>
+        )}
       </div>
     </div>
   );
