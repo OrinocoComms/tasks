@@ -227,7 +227,7 @@ export default function Task({ db, actions, id, query }) {
         )}
       </div>
 
-      {dateOpen && <DatePopup title="Due date" allowRange start={item.start_date || item.due_date} due={item.due_date}
+      {dateOpen && <DatePopup title="Due date" allowRange min={todayStr()} start={item.start_date || item.due_date} due={item.due_date}
         onSave={({ start, due }) => { set({ start_date: start, due_date: due }); setDateOpen(false); }} onClose={() => setDateOpen(false)} />}
       {dialogs}
     </div>
@@ -347,7 +347,7 @@ function AddSubtask({ onAdd }) {
         <button className="chip on" style={{ minHeight: 44, padding: "0 18px" }} disabled={!v.trim()}>Add</button>
       </div>
       <button type="button" className="btn quiet" style={{ minHeight: 36 }} onClick={() => { reset(); setEditing(false); }}>Close</button>
-      {cal && <DatePopup title="Subtask due date" allowRange start={date.start} due={date.due}
+      {cal && <DatePopup title="Subtask due date" allowRange min={todayStr()} start={date.start} due={date.due}
         onSave={(d) => { setDate(d); setCal(false); }} onClose={() => setCal(false)} />}
     </form>
   );
