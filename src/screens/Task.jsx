@@ -1,7 +1,7 @@
 import { DatePopup } from "../Calendar.jsx";
 import { useState } from "react";
 import { DAYS, ORDS, addDays, childrenOf, dateRange, fmtMins, nextOccurrence, ordinal, remainingMins, repeatLabel, todayStr } from "../lib/logic.js";
-import { Back, Dot, Icon, Tick } from "../ui.jsx";
+import { Back, Home, Dot, Icon, Tick } from "../ui.jsx";
 import { go } from "../App.jsx";
 import { AreaPill } from "./Outcome.jsx";
 import { grow, useCompleter } from "./common.jsx";
@@ -65,13 +65,14 @@ export default function Task({ db, actions, id, query }) {
     <div className="page">
       <div className="topbar">
         <Back />
+        <Home />
         <AreaPill db={db} value={item.area_id} onChange={(v) => set({ area_id: v })} />
         {parent ? (
-          <a className="pillbtn" href={`#/task/${parent.id}`} style={{ marginLeft: "auto" }}>
+          <a className="pillbtn shrink" href={`#/task/${parent.id}`} style={{ marginLeft: "auto" }}>
             <span className="lbl">Part of</span><span className="val">{parent.title}</span>
           </a>
         ) : (
-          <label className="pillbtn" style={{ marginLeft: "auto" }}>
+          <label className="pillbtn shrink" style={{ marginLeft: "auto" }}>
             <span className="lbl">Outcome</span><span className="val">{outcome ? outcome.title : "None"}</span>
             <select value={item.outcome_id || ""} aria-label="Outcome" onChange={(e) => {
               if (e.target.value === "__new") return newOutcome();

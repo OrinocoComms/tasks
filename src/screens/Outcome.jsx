@@ -1,7 +1,7 @@
 import { DatePopup } from "../Calendar.jsx";
 import { useState } from "react";
 import { childrenOf, dateRange, fmtMins, niceDate, outcomeProgress, remainingMins } from "../lib/logic.js";
-import { Back, Dot, Icon, Tick } from "../ui.jsx";
+import { Back, Home, Dot, Icon, Tick } from "../ui.jsx";
 import { go } from "../App.jsx";
 import { grow, useCompleter } from "./common.jsx";
 
@@ -57,7 +57,7 @@ function NewOutcome({ db, actions, areaId, taskId, then }) {
   };
   return (
     <div className="page">
-      <div className="topbar"><Back /><AreaPill db={db} value={area} onChange={setArea} /><DuePill value={due} onChange={setDue} /></div>
+      <div className="topbar"><Back /><Home /><AreaPill db={db} value={area} onChange={setArea} /><DuePill value={due} onChange={setDue} /></div>
       <div className="scroll" style={{ padding: "10px 20px 140px", gap: 16 }}>
         <span className="kicker">New outcome</span>
         <textarea className="input title" rows={1} autoFocus placeholder="What do you want to achieve?" value={title} ref={grow}
@@ -85,6 +85,7 @@ function OutcomeView({ db, actions, outcome }) {
     <div className="page">
       <div className="topbar">
         <Back />
+        <Home />
         <AreaPill db={db} value={outcome.area_id} onChange={(v) => update({ area_id: v })} />
         <DuePill value={outcome.due_date} onChange={(v) => update({ due_date: v })} />
       </div>
