@@ -101,7 +101,7 @@ export default function Task({ db, actions, id, query }) {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div className="seg" role="group" aria-label="Priority">
               <button className={item.priority === "must" ? "on" : ""} aria-pressed={item.priority === "must"} onClick={() => set({ priority: "must" })}>
-                <span className="dot must" style={{ marginTop: 0, width: 9, height: 9 }} />Must do today
+                <span className="dot must" style={{ marginTop: 0, width: 9, height: 9 }} />{mustLabel(item)}
               </button>
               <button className={item.priority === "could" ? "on" : ""} aria-pressed={item.priority === "could"} onClick={() => set({ priority: "could" })}>
                 <span className="dot" style={{ marginTop: 0, width: 9, height: 9 }} />Moveable
@@ -351,4 +351,14 @@ function AddSubtask({ onAdd }) {
         onSave={(d) => { setDate(d); setCal(false); }} onClose={() => setCal(false)} />}
     </form>
   );
+}
+
+// "Must do" is about the task's own day, not necessarily today
+function mustLabel(item) {
+  const t = todayStr();
+  const day = item.start_date && item.due_date ? item.due_date : item.start_date || item.due_date;
+  if (!day || day <= t) return "Must do today";
+  if (day === addDays(t, 1)) return "Must do tomorrow";
+  const nice = new Date(day + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return item.start_date && item.due_date ? `Must do by ${nice}` : `Must do ${nice}`;
 }
