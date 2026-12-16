@@ -10,6 +10,7 @@ import Outcome from "./screens/Outcome.jsx";
 import Task from "./screens/Task.jsx";
 import Timer from "./screens/Timer.jsx";
 import Review from "./screens/Review.jsx";
+import Search from "./screens/Search.jsx";
 import { reviewDue } from "./lib/logic.js";
 import { navState } from "./ui.jsx";
 
@@ -57,6 +58,7 @@ function Home({ user }) {
   else if (a === "area") screen = <Area {...props} id={b} />;
   else if (a === "outcome") screen = <Outcome key={b} {...props} id={b} />;
   else if (a === "task") screen = <Task key={b + JSON.stringify(route.query)} {...props} id={b} />;
+  else if (a === "search") screen = <Search {...props} />;
   else if (a === "timer") screen = <Timer key={b} {...props} id={b} />;
   else if (a === "review" || a === "more") screen = <Review key={route.query.step || "home"} {...props} />;
   else screen = <Today {...props} />;

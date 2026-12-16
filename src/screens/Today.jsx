@@ -64,6 +64,7 @@ export default function Today({ db, actions }) {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span className="dot" style={{ marginTop: 0 }} />Moveable</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <a href="#/search" aria-label="Search" style={{ width: 48, height: 48, borderRadius: "50%", background: "var(--card)", display: "grid", placeItems: "center", color: "var(--ink)" }}><Icon name="search" size={19} /></a>
           <button aria-label="Quick win: give me a 5-minute task" onClick={() => setSheet("quick")}
             style={{ height: 48, border: 0, borderRadius: 999, background: "var(--card)", padding: "0 14px 0 12px", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600 }}>
             <Icon name="bolt" size={18} />5 min
